@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+import re
+import sys
+from urllib.parse import urlsplit
+
+
+def split_segments(path):
+    return [s for s in path.split("/") if s]
+
+
+def common_suffix_length(a, b):
+    n = 0
+    while n < min(len(a), len(b)) and a[-1 - n] == b[-1 - n]:
+        n += 1
+    return n
+
+
+def build(source_url, target_url):
+    source = urlsplit(source_url)
+    target = urlsplit(target_url)
+
+    source_segments = split_segments(source.path)
+    target_segments = split_segments(target.path)
+    shared = common_suffix_length(source_segments, target_segments)
+
+    if shared:
+        source_prefix = source_segments[: len(source_segments) - shared]
+        target_prefix = target_segments[: len(target_segments) - shared]
+    else:
+        source_prefix = []
+        target_prefix = target_segments
+
+    host = re.sub(r"^www\.", "", source.netloc)
+    pattern = r"^https?://(?:www\.)?" + re.escape(host)
+    if source_prefix:
+        pattern += "/" + re.escape("/".join(source_prefix))
+    pattern += "(?:/(.*))?$"
+
+    redirect = f"{target.scheme or 'https'}://{target.netloc}/"
+    if target_prefix:
+        redirect += "/".join(target_prefix) + "/"
+    redirect += "$1"
+
+    return pattern, redirect
+
+
+def main():
+    if len(sys.argv) != 3:
+        print(f"usage: {sys.argv[0]} <from-url> <to-url>", file=sys.stderr)
+        sys.exit(1)
+
+    pattern, redirect = build(sys.argv[1], sys.argv[2])
+    print(f"include:  {pattern}")
+    print(f"redirect: {redirect}")
+    print("type:     Regular Expression")
+
+    sample = re.match(pattern, sys.argv[1])
+    if sample:
+        print(f"example:  {sys.argv[1]} -> {redirect.replace('$1', sample.group(1) or '')}")
+
+
+if __name__ == "__main__":
+    main()
