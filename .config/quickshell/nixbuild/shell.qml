@@ -390,14 +390,46 @@ ShellRoot {
                 anchors.leftMargin: 5
                 anchors.verticalCenter: parent.verticalCenter
                 radius: 1
-                color: root.mode === "building" ? root.blue
-                    : root.mode === "done" ? root.green
+                visible: root.mode !== "building"
+                color: root.mode === "done" ? root.green
                     : root.mode === "failed" ? root.red
                     : root.mode === "cancelled" ? root.yellow
                     : root.dim
             }
 
+            Rectangle {
+                id: tabFill
+                z: 1
+                visible: root.mode === "building"
+                anchors {
+                    left: parent.left
+                    top: parent.top
+                    bottom: parent.bottom
+                    margins: 1
+                }
+                width: (parent.width - 1) * root.percent / 100
+                topLeftRadius: 7
+                bottomLeftRadius: 7
+                color: root.blue
+                clip: true
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 150
+                    }
+                }
+
+                Text {
+                    x: tabLabel.x - tabFill.x
+                    y: tabLabel.y - tabFill.y
+                    text: tabLabel.text
+                    color: "black"
+                    font: tabLabel.font
+                }
+            }
+
             Text {
+                id: tabLabel
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: 3
                 text: root.mode === "building" ? (root.total > 0 ? root.percent + "%" : "...") : "nix"
