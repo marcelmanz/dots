@@ -1,3 +1,6 @@
+inputs = ["~/clones/own"]
+use_inputs = "fallback"
+
 [[forge]]
 id = "github"
 kind = "github"

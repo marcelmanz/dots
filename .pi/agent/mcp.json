@@ -8,6 +8,12 @@
         "--"
       ],
       "lifecycle": "lazy"
+    },
+    "prq": {
+      "command": "prq",
+      "args": [
+        "mcp"
+      ]
     }
   }
 }
