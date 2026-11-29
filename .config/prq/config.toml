@@ -1,0 +1,9 @@
+[[forge]]
+id = "github"
+kind = "github"
+label = "gh"
+token_command = "gh auth token"
+
+[[forge]]
+id = "rad"
+kind = "radicle"

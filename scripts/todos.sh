@@ -42,14 +42,32 @@ if [[ $use_viewer -eq 1 ]]; then
   cmd="glow"
 fi
 
-# 1) If not ignoring and there's a TODO.md in cwd, open it and exit
-if [[ $ignore_local -eq 0 && (-f "./TODO.md" || -f "./todo.md") ]]; then
-  if [[ -f "./TODO.md" ]]; then
-    $cmd "./TODO.md"
-  else
-    $cmd "./todo.md"
+last_opened_repo_todo() {
+  local repo_root file
+  repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || return
+  nvim --headless -u NONE \
+    -c 'lua for _, f in ipairs(vim.v.oldfiles) do io.write(f, "\n") end' \
+    -c 'set shada=' -c q 2>/dev/null |
+    while IFS= read -r file; do
+      if [[ $file == "$repo_root"/* && ${file,,} == */todo.md && -f $file ]]; then
+        echo "$file"
+        break
+      fi
+    done
+}
+
+# 1) If not ignoring, open the repo TODO.md last opened in nvim, or the one in cwd
+if [[ $ignore_local -eq 0 ]]; then
+  todo_file=$(last_opened_repo_todo)
+  if [[ -z $todo_file && -f "./TODO.md" ]]; then
+    todo_file="./TODO.md"
+  elif [[ -z $todo_file && -f "./todo.md" ]]; then
+    todo_file="./todo.md"
   fi
-  exit 0
+  if [[ -n $todo_file ]]; then
+    $cmd "$todo_file"
+    exit 0
+  fi
 fi
 
 cd ~/notes/ || exit 1

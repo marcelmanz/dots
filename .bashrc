@@ -541,6 +541,14 @@ if command -v timer >/dev/null 2>&1; then
 	eval "$(timer completion bash)"
 fi
 
+for bitpr_completion in "$HOME/.nix-profile/share/bash-completion/completions/bitpr.bash" "/etc/profiles/per-user/$USER/share/bash-completion/completions/bitpr.bash"; do
+	if [[ -f "$bitpr_completion" ]]; then
+		# shellcheck disable=SC1090
+		. "$bitpr_completion"
+		break
+	fi
+done
+
 for reedline_bash_lib in "$HOME/.nix-profile/lib/libreedline_bash.so" "/etc/profiles/per-user/$USER/lib/libreedline_bash.so"; do
 	if [[ -f "$reedline_bash_lib" ]]; then
 		enable -f "$reedline_bash_lib" reedline 2>/dev/null
