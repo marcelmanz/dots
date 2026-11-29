@@ -15,7 +15,6 @@
   },
   "packages": [
     "npm:@ff-labs/pi-fff",
-    "git:github.com/DietrichGebert/ponytail",
     "npm:@aliou/pi-guardrails",
     "npm:pi-mcp-adapter",
     "npm:pi-subagents",
