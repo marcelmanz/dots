@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+base=~/.agents/skills
+
+selected=$(find -L "$base" -name SKILL.md -printf '%h\n' |
+	sed "s|^$base/||" |
+	sort |
+	fzf --preview "glow --style=dark --width=\$FZF_PREVIEW_COLUMNS $base/{}/SKILL.md")
+
+[ -z "$selected" ] && exit 0
+
+skill_dir="$base/$selected"
+
+printf '%s\n\n' "$skill_dir"
+PAGER="less -RF" glow -p "$skill_dir/SKILL.md"

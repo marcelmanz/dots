@@ -62,6 +62,10 @@ rad() {
 		echo "remember to run radit so mlab (git.marcel.cool) seeds this repo"
 }
 
+glow() {
+	PAGER="less -RF" command glow -p "$@"
+}
+
 mmview() {
 	[ -z "$1" ] && {
 		echo "usage: mmview <file.md>"
