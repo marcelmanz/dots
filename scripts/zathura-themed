@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v zathura >/dev/null 2>&1; then
+    printf 'zathura-themed: required command not found: zathura\n' >&2
+    exit 1
+fi
+
+# Optional explicit override: ZATHURA_THEME=dark or ZATHURA_THEME=light.
+theme=${ZATHURA_THEME:-}
+mode_file="${XDG_CACHE_HOME:-$HOME/.cache}/.theme_mode"
+
+if [[ $theme != "dark" && $theme != "light" && -r $mode_file ]]; then
+    IFS= read -r theme <"$mode_file" || true
+fi
+
+if [[ $theme != "dark" && $theme != "light" ]] && command -v dconf >/dev/null 2>&1; then
+    color_scheme=$(dconf read /org/gnome/desktop/interface/color-scheme 2>/dev/null || true)
+    if [[ $color_scheme == *prefer-dark* ]]; then
+        theme=dark
+    elif [[ $color_scheme == *prefer-light* ]]; then
+        theme=light
+    fi
+fi
+
+if [[ $theme != "dark" && $theme != "light" ]]; then
+    theme=light
+fi
+
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/zathura/$theme"
+if [[ ! -f $config_dir/zathurarc ]]; then
+    printf 'zathura-themed: missing config: %s\n' "$config_dir/zathurarc" >&2
+    printf 'Apply the Home Manager configuration with: make -C ~/.config/nix hm\n' >&2
+    exit 1
+fi
+
+exec zathura -c "$config_dir" "$@"

@@ -402,7 +402,8 @@ alias nnn="nnn -e"
 
 alias rofimoji="~/scripts/tofi/emoji-selector.sh"
 
-alias fman="./scripts/fman.sh"
+alias fman="~/scripts/fman.sh"
+alias manpages="~/scripts/fman.sh"
 
 # alias stayawake="caffeinate -dims"
 

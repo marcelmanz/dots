@@ -1,0 +1,3 @@
+set recolor false
+set adjust-open "width"
+set selection-clipboard "clipboard"
