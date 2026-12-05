@@ -545,10 +545,10 @@ if command -v timer >/dev/null 2>&1; then
 	eval "$(timer completion bash)"
 fi
 
-for bitpr_completion in "$HOME/.nix-profile/share/bash-completion/completions/bitpr.bash" "/etc/profiles/per-user/$USER/share/bash-completion/completions/bitpr.bash"; do
-	if [[ -f "$bitpr_completion" ]]; then
+for prq_completion in "$HOME/.nix-profile/share/bash-completion/completions/prq.bash" "/etc/profiles/per-user/$USER/share/bash-completion/completions/prq.bash"; do
+	if [[ -f "$prq_completion" ]]; then
 		# shellcheck disable=SC1090
-		. "$bitpr_completion"
+		. "$prq_completion"
 		break
 	fi
 done
