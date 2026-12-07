@@ -90,6 +90,7 @@ muted = "󰝟"
 type = "network_manager"
 icon_size = 24
 types_whitelist = ["wifi"]
+on_click_left = "systemd-run --user --scope --quiet alacritty -e wifitui"
 
 [[end]]
 type = "custom"
@@ -132,8 +133,8 @@ bar = [
 
 [[end]]
 type = "battery"
-format = "{percentage}%"
-icon_size = 20
+format = " {percentage}%"
+icon_size = 16
 
 [end.profiles.warning]
 percent = 30

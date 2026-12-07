@@ -10,3 +10,15 @@ token_command = "gh auth token"
 [[forge]]
 id = "rad"
 kind = "radicle"
+
+[[forge]]
+id = "codeberg"
+kind = "gitea"
+label = "cb"
+token_command = "rbw get 'codeberg.org token'"
+
+[[forge]]
+id = "gitlab"
+kind = "gitlab"
+label = "gl"
+token_command = "rbw get 'gitlab access-token'"
