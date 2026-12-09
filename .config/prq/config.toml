@@ -24,5 +24,6 @@ label = "gl"
 token_command = "rbw get 'gitlab access-token'"
 
 [ai]
-command = "claude --model {model} --session-id {session} {prompt}"
-ask_command = "claude -p --resume {session} {prompt}"
+command = "claude --model {model} --mcp-config {mcp_config} --strict-mcp-config --session-id {session} {prompt}"
+ask_command = "claude -p --mcp-config {mcp_config} --strict-mcp-config --resume {session} {prompt}"
+resume_command = "claude --mcp-config {mcp_config} --strict-mcp-config --resume {session}"
