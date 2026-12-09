@@ -22,3 +22,7 @@ id = "gitlab"
 kind = "gitlab"
 label = "gl"
 token_command = "rbw get 'gitlab access-token'"
+
+[ai]
+command = "claude --model {model} --session-id {session} {prompt}"
+ask_command = "claude -p --resume {session} {prompt}"
