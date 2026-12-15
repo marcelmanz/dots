@@ -2,6 +2,13 @@ inputs = ["~/clones/own"]
 use_inputs = "fallback"
 
 [[forge]]
+id = "bitbucket"
+kind = "bitbucket"
+label = "bb"
+token_command = "rbw get atlassian.com token"
+default = true
+
+[[forge]]
 id = "github"
 kind = "github"
 label = "gh"
@@ -24,6 +31,6 @@ label = "gl"
 token_command = "rbw get 'gitlab access-token'"
 
 [ai]
-command = "claude --model {model} --mcp-config {mcp_config} --strict-mcp-config --session-id {session} {prompt}"
+command = "claude --permission-mode auto --model {model} --mcp-config {mcp_config} --strict-mcp-config --session-id {session} {prompt}"
 ask_command = "claude -p --mcp-config {mcp_config} --strict-mcp-config --resume {session} {prompt}"
 resume_command = "claude --mcp-config {mcp_config} --strict-mcp-config --resume {session}"

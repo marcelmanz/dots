@@ -108,6 +108,19 @@ popup = [
 
 [[end]]
 type = "custom"
+name = "pritunl"
+on_click_right = "ironbar bar main toggle-popup pritunl"
+bar = [
+    { type = "button", class = "icon", label = "{{watch:~/scripts/hyprland/pritunl.sh}}", on_click = "!~/scripts/hyprland/pritunl.sh toggle" },
+]
+popup = [
+    { type = "box", class = "vpn-popup", orientation = "vertical", widgets = [
+        { type = "button", label = "{{watch:~/scripts/hyprland/pritunl.sh entry 'CSI-connector (mmanzanares)'}}", on_click = "!~/scripts/hyprland/pritunl.sh switch 'CSI-connector (mmanzanares)'" },
+    ] },
+]
+
+[[end]]
+type = "custom"
 class = "bluetooth"
 bar = [
     { type = "button", label = "󰂯", on_click = "!systemd-run --user --scope --quiet alacritty -e bluetuith" },

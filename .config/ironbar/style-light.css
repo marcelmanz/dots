@@ -204,7 +204,8 @@ popover modelbutton:hover {
     color: #b35900;
 }
 
-#vpn.connected .icon > label {
+#vpn.connected .icon > label,
+#pritunl.connected .icon > label {
     color: #b35900;
 }
 
