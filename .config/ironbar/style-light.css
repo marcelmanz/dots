@@ -183,6 +183,19 @@ popover modelbutton:hover {
     color: @color_strong;
 }
 
+.vpn-popup button {
+    background: none;
+    padding: 6px 12px;
+}
+
+.vpn-popup button:hover {
+    background-color: @color_raised;
+}
+
+.vpn-popup button label {
+    color: @color_fg;
+}
+
 #keyboard-layout.non-default label {
     color: #b35900;
 }
@@ -191,7 +204,7 @@ popover modelbutton:hover {
     color: #b35900;
 }
 
-#vpn.connected label {
+#vpn.connected .icon > label {
     color: #b35900;
 }
 

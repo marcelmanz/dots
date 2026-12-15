@@ -164,6 +164,7 @@ end)
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/scripts/script-selector.sh --tofi"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("pkill -x bemenu || cliphist list | ~/scripts/themed-bemenu -p clip: | cliphist decode | wl-copy"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + U", hl.dsp.exec_cmd("~/scripts/hyprland/vpn.sh select"))
 -- bind = $mainMod SHIFT, D, exec, dmenu-wl_run -m $(hyprctl -j monitors | jq '.[] | select(.focused==true) | .id')
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/scripts/tofi/power-selector.sh"))
 -- bind = $mainMod, P, pseudo, # dwindle
