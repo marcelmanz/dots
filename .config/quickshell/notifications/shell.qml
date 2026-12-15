@@ -76,6 +76,8 @@ ShellRoot {
     }
 
     function timeoutFor(notification) {
+        if (notification.expireTimeout === 0)
+            return 0;
         if (notification.expireTimeout > 0)
             return notification.expireTimeout;
         if (notification.urgency === NotificationUrgency.Critical)
@@ -202,13 +204,15 @@ ShellRoot {
         property string text
         property string keyHint
         property bool highlighted: false
+        property bool danger: false
         signal clicked
 
         implicitWidth: captionRow.implicitWidth + 16
         implicitHeight: 24
         radius: 5
-        color: highlighted || mouse.containsMouse ? root.raised : "transparent"
-        border.color: root.border
+        color: danger ? (mouse.containsMouse ? Qt.lighter(root.critical, 1.15) : root.critical)
+            : highlighted || mouse.containsMouse ? root.raised : "transparent"
+        border.color: danger ? root.critical : root.border
 
         Row {
             id: captionRow
@@ -217,7 +221,7 @@ ShellRoot {
 
             Text {
                 text: btn.text
-                color: btn.highlighted ? root.strong : root.foreground
+                color: btn.danger ? "#ffffff" : btn.highlighted ? root.strong : root.foreground
                 font.family: "Myna Nerd Font"
                 font.pointSize: 10
             }
@@ -369,6 +373,7 @@ ShellRoot {
                         Btn {
                             required property var modelData
                             text: modelData.text
+                            danger: modelData.identifier === "format"
                             onClicked: modelData.invoke()
                         }
                     }

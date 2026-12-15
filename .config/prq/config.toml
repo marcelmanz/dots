@@ -1,4 +1,4 @@
-inputs = ["~/clones/own"]
+inputs = ["~/clones/own", "worldsensing_traffic/network-manager"]
 use_inputs = "fallback"
 
 [[forge]]

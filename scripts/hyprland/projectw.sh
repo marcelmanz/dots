@@ -4,7 +4,7 @@ module_name="projectw"
 icon="󰍹"
 
 running() {
-	pgrep -f projectw.py >/dev/null
+	projectw status >/dev/null 2>&1
 }
 
 print_status() {
@@ -19,7 +19,7 @@ print_status() {
 
 toggle() {
 	if running; then
-		pkill -f projectw.py 2>/dev/null
+		projectw stop >/dev/null 2>&1
 		status="projectw disabled"
 	else
 		systemd-run --user --scope --quiet projectw --on-battery pause --pause-when-windows "$@" >/dev/null 2>&1 & disown

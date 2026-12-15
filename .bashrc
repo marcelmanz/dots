@@ -618,3 +618,7 @@ if [ ! -e /etc/NIXOS ]; then
 	unset LD_LIBRARY_PATH GBM_BACKENDS_PATH LIBGL_DRIVERS_PATH \
 		LIBVA_DRIVERS_PATH __EGL_VENDOR_LIBRARY_FILENAMES
 fi
+
+if command -v projectw >/dev/null; then
+	source <(projectw completions bash)
+fi
