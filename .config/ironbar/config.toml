@@ -38,7 +38,7 @@ bar = [
 type = "custom"
 name = "projectw"
 bar = [
-    { type = "button", label = "{{watch:~/scripts/hyprland/projectw.sh}}", on_click = "!~/scripts/hyprland/projectw.sh toggle" },
+    { type = "button", label = "󰍹", on_click = "!projectw status >/dev/null 2>&1 && projectw stop || setsid -f projectw" },
 ]
 
 [[start]]

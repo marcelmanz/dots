@@ -1,0 +1,3 @@
+on_battery = "pause"
+pause_when_windows = true
+microphone = true
