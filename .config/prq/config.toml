@@ -29,7 +29,7 @@ id = "ws"
 kind = "bitbucket"
 label = "ws"
 user = "mmanzanares@worldsensing.com"
-token_command = "rbw get 'bitbucket token'"
+token_command = "rbw get 'atlassian.com token'"
 
 [ai]
 command = "claude --model {model} --mcp-config {mcp_config} --strict-mcp-config --session-id {session} {prompt}"

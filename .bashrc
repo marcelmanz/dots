@@ -444,6 +444,7 @@ export EDITOR=nvim
 export DFT_BACKGROUND=light
 export SUDO_EDITOR=nvim
 export TERMINAL=foot
+export BROWSER=brave-origin-nightly
 
 if [ "$XDG_SESSION_TYPE" == "wayland" ]; then
 	export MOZ_ENABLE_WAYLAND=1
