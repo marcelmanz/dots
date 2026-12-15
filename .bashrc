@@ -444,6 +444,7 @@ export EDITOR=nvim
 export DFT_BACKGROUND=light
 export SUDO_EDITOR=nvim
 export TERMINAL=foot
+export BROWSER=brave-origin-nightly
 
 if [ "$XDG_SESSION_TYPE" == "wayland" ]; then
 	export MOZ_ENABLE_WAYLAND=1
@@ -617,4 +618,8 @@ unset LS_COLORS
 if [ ! -e /etc/NIXOS ]; then
 	unset LD_LIBRARY_PATH GBM_BACKENDS_PATH LIBGL_DRIVERS_PATH \
 		LIBVA_DRIVERS_PATH __EGL_VENDOR_LIBRARY_FILENAMES
+fi
+
+if command -v projectw >/dev/null; then
+	source <(projectw completions bash)
 fi

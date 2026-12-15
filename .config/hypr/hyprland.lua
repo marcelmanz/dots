@@ -561,6 +561,7 @@ local function reloadable()
     exec_after_session_env("~/scripts/hyprland/media-module start")
     exec_after_session_env("qs -p ~/.config/quickshell/workspaces --no-duplicate -d")
     exec_after_session_env("~/scripts/hyprland/dark-light-toggle.sh")
+    exec_after_session_env("projectw")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size 24")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface text-scaling-factor 0.9")
 end

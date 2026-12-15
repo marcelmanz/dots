@@ -139,10 +139,4 @@ if [[ "$1" == "toggle" ]] || ! pgrep -x hyprpaper >/dev/null; then
     setsid hyprpaper -c "$hyprpaper_conf" >/dev/null 2>&1 & disown
 fi
 
-if [[ "$1" == "toggle" ]] || ! pgrep -f projectw.py >/dev/null; then
-    pkill -f projectw.py 2>/dev/null
-    sleep 0.5
-    setsid projectw --on-battery pause --pause-when-windows >/dev/null 2>&1 & disown
-fi
-
 echo "{\"text\": \"$icon\", \"tooltip\": \"Theme: $current\", \"class\": \"$current\"}"

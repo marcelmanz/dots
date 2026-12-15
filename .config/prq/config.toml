@@ -1,4 +1,5 @@
-inputs = ["~/clones/own"]
+default_forge = "ws"
+inputs = ["~/clones/own", "worldsensing_traffic/network-manager"]
 use_inputs = "fallback"
 
 [[forge]]
@@ -29,6 +30,13 @@ id = "gitlab"
 kind = "gitlab"
 label = "gl"
 token_command = "rbw get 'gitlab access-token'"
+
+[[forge]]
+id = "ws"
+kind = "bitbucket"
+label = "ws"
+user = "mmanzanares@worldsensing.com"
+token_command = "rbw get 'atlassian.com token'"
 
 [ai]
 command = "claude --permission-mode auto --model {model} --mcp-config {mcp_config} --strict-mcp-config --session-id {session} {prompt}"
