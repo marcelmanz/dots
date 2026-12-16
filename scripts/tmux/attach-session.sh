@@ -51,6 +51,9 @@ case "$pick" in
     *:*)
         host=${pick%%:*}
         session=${pick#*:}
+        if [ -n "${TS_MOSH-}" ]; then
+            exec mosh "$host" -- tmux attach -t "$session"
+        fi
         exec ssh -t "$host" "tmux attach -t '$session'"
         ;;
     *)
