@@ -3,13 +3,6 @@ inputs = ["~/clones/own", "worldsensing_traffic/network-manager"]
 use_inputs = "fallback"
 
 [[forge]]
-id = "bitbucket"
-kind = "bitbucket"
-label = "bb"
-token_command = "rbw get atlassian.com token"
-default = true
-
-[[forge]]
 id = "github"
 kind = "github"
 label = "gh"

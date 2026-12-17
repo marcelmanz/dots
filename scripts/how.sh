@@ -72,9 +72,9 @@ err="$(mktemp)"
 model="syn:small:text"
 
 if $continue && [[ -f "$STATE_FILE" ]]; then
-	cmd=(pi --provider synthetic --model "$model" -c -p)
+	cmd=(pi -ne --provider synthetic --model "$model" -c -p)
 else
-	cmd=(pi --provider synthetic --model "$model" -p)
+	cmd=(pi -ne --provider synthetic --model "$model" -p)
 fi
 
 prompt=$'Answer concisely in Markdown.\n\n'"$q"
