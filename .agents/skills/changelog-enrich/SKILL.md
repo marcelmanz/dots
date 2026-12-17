@@ -34,7 +34,7 @@ Enrich `CHANGELOG.md` entries with context from git commits. Goal: make vague bu
    - Clear standalone → skip.
    - Vague / single-word / acronym-only / missing the "what" → mark for enrichment.
 5. **Gather context for vague entries only.** Match bullet text to commit(s) by keyword. If subject + body is still unclear, run `git show --no-ext-diff --stat <sha>` and, when needed, `git show --no-ext-diff <sha>` (limit output).
-6. **Draft inline additions.** Each addition: ≤ ~15 words, factual, references the concrete mechanism (function name, mode, status code, hook name) when that is what made the original vague.
+6. **Draft inline additions.** Each addition: ≤ ~15 words, factual, says what changed for the user or the next developer. Name a function, mode or status code only when the entry is meaningless without it.
 7. **Apply edits via `Edit` tool** — one targeted `old_string`/`new_string` per bullet. Never use `Write` to overwrite the whole file.
 8. **Report.** List which bullets were enriched. No summary of unchanged ones.
 

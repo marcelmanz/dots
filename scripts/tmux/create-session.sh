@@ -3,6 +3,16 @@ set -euo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
+args=()
+for arg in "$@"; do
+    if [ "$arg" = "--mosh" ]; then
+        export TS_MOSH=1
+    else
+        args+=("$arg")
+    fi
+done
+set -- "${args[@]+"${args[@]}"}"
+
 case "${1:-}" in
     -r|--remote)
         shift

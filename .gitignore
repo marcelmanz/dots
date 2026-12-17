@@ -15,6 +15,7 @@
 !.pi/agent/my-pi-settings.json
 !.pi/agent/mcp.json
 !.pi/agent/.gitignore
+!.pi/agent/AGENTS.md
 
 # === other exclusions ===
 .cargo/

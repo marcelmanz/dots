@@ -26,4 +26,7 @@ fi
 # ponytail: launcher mode — no nesting, single tmux = remote one. remote
 # tmux copy still reaches the local clipboard via OSC 52 (set-clipboard on in
 # shared dots tmux.conf). re-run the script to switch hosts.
+if [ -n "${TS_MOSH-}" ]; then
+    exec mosh "$host" -- tmux new -A -s main
+fi
 exec ssh -t "$host" 'tmux new -A -s main'

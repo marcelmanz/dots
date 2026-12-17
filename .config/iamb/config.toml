@@ -1,0 +1,6 @@
+default_profile = "admin"
+
+[profiles.admin]
+user_id = "@admin:marcel.cool"
+url = "https://matrix.marcel.cool"
+password_file = "/run/secrets/matrix_admin_password"
