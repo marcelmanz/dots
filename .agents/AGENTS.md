@@ -40,6 +40,9 @@ type PullRequest = { number: number; head: { ref: string } };
 - Descriptive names.
 - Match the formatting and idiom of the surrounding code.
 - No emojis in code or docs.
+- If the project has a flake.nix, use `nix develop` to run commands.
+- Check for a Makefile, Justfile or variants to see if there are already
+  commands set up.
 
 ## Writing
 
