@@ -1,6 +1,1 @@
-default_profile = "admin"
-
-[profiles.admin]
-user_id = "@admin:marcel.cool"
-url = "https://matrix.marcel.cool"
-password_file = "/run/secrets/matrix_admin_password"
+/nix/store/sdwcfglpcx3ifjs63bp2696vxm3nd9dp-home-manager-files/.config/iamb/config.toml

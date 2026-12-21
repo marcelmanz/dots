@@ -54,6 +54,7 @@ toggle() {
 		profile=$(selected_profile)
 		[ -z "$profile" ] && notify "no profiles" && return
 		start_profile "$profile"
+		setsid -f sh -c 'for _ in $(seq 60); do pritunl-client list -j 2>/dev/null | jq -e --arg name "$1" ".[] | select(.name == \$name and .run_state == \"Active\")" >/dev/null && break; sleep 1; done; pritunl-ssh renew' sh "$profile" >/dev/null 2>&1
 	fi
 
 	notify "$status"
