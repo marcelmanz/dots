@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$(dirname "$(readlink -f "$0")")/lib/rbw-secrets.sh"
+
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/how"
 STATE_FILE="$STATE_DIR/session"
 CACHE_DIR="$STATE_DIR/cache"
@@ -70,6 +72,7 @@ err="$(mktemp)"
 # Use Synthetic's fast small text model
 # For quick how queries, speed matters more than max capability
 model="syn:small:text"
+load_rbw_secret SYNTHETIC_API_KEY 'synthetic.new api-key'
 
 if $continue && [[ -f "$STATE_FILE" ]]; then
 	cmd=(pi -ne --provider synthetic --model "$model" -c -p)

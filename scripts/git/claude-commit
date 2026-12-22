@@ -3,6 +3,8 @@
 # open it in $EDITOR via `git commit -e`. Extra args go to `git commit`.
 set -euo pipefail
 
+source "$(dirname "$(readlink -f "$0")")/../lib/rbw-secrets.sh"
+
 model="${CLAUDE_COMMIT_MODEL:-haiku}"
 pi_model="${PI_COMMIT_MODEL:-synthetic/hf:zai-org/GLM-5.3-Flash}"
 max_diff_bytes="${CLAUDE_COMMIT_MAX_DIFF:-60000}"
@@ -40,6 +42,7 @@ if ! prompt |
 		--no-session-persistence 2>/dev/null |
 	sed -e '/^```/d' >"$msg_file" || [[ ! -s "$msg_file" ]]; then
 	printf '\033[33mClaude unavailable; falling back to Pi.\033[0m\n' >&2
+	load_rbw_secret SYNTHETIC_API_KEY 'synthetic.new api-key'
 	prompt |
 		pi -p --model "$pi_model" \
 			--no-session --no-tools --no-extensions \

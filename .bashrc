@@ -375,14 +375,20 @@ export SSH_AUTH_SOCK
 # ENV. VARIABLES
 # export PAGER="moar --no-statusbar"
 
-if command -v rbw >/dev/null 2>&1; then
-	MINI_FLUX_TOKEN="$(rbw get --folder miniflux pika-token-1 2>/dev/null)"
-	SYNTHETIC_API_KEY="$(rbw get --folder synthetic.new api-key 2>/dev/null)"
-	WS_LITE_LLM_API_KEY="$(rbw get --folder worldsensing ws-llm 2>/dev/null)"
-	SONAR_TOKEN="$(rbw get --folder worldsensing sonar-token 2>/dev/null)"
-	BITBUCKET_TOKEN="$(rbw get --folder dev 'atlassian.com bit pr token' 2>/dev/null)"
-	export MINI_FLUX_TOKEN SYNTHETIC_API_KEY WS_LITE_LLM_API_KEY SONAR_TOKEN BITBUCKET_TOKEN
-fi
+[[ -f ~/scripts/lib/rbw-secrets.sh ]] && source ~/scripts/lib/rbw-secrets.sh
+
+# Secrets are passed to one command's environment, never exported to the shell.
+pi() {
+	run_with_secrets SYNTHETIC_API_KEY='synthetic.new api-key' -- pi "$@"
+}
+
+hax() {
+	run_with_secrets SYNTHETIC_API_KEY='synthetic.new api-key' -- hax "$@"
+}
+
+newsboat() {
+	run_with_secrets MINI_FLUX_TOKEN='miniflux pika-token-1' -- newsboat "$@"
+}
 
 if [[ $PWD == */triumph-dev-environment* || $PWD == */meta-worldsensing* ]] &&
 	command -v sops >/dev/null 2>&1 && [[ -f ~/clones/own/dots/secrets/keys-for-dev.sh ]]; then
