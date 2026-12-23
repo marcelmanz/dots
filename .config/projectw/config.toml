@@ -1,3 +1,12 @@
 on_battery = "pause"
 pause_when_windows = false
 microphone = false
+
+preset = [
+    "Dancer/Comet Mirror/EoS - ramus daemon spher",
+    "Dancer/Comet/LuxXx - Daily Data (alien seed deposite)",
+    "Dancer/Glowsticks Fast/01",
+    "Sparkle/Explosions/Goody + martin - crystal palace - Schizotoxin - The Wild Iris Bloom - mess2 nz+ man behind curtain is actually the god behind the satan",
+    "Sparkle/Squares/amandio c - mosaic 7 - my eyes are glazed over because i am dumb - amber digital colony",
+    "Particles/Swarm/fewgasm drugged by kenyans nz+ nandgasm vs topological transform dynamics",
+]

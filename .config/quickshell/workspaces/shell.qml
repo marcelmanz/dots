@@ -472,11 +472,27 @@ ShellRoot {
         interval: 180
     }
 
+    Connections {
+        target: Quickshell
+
+        function onScreensChanged() {
+            Qt.callLater(panel.reopen);
+        }
+    }
+
     Component.onCompleted: refresh()
 
     PanelWindow {
+        id: panel
+
+        function reopen() {
+            if (root.focusedScreen()?.name)
+                visible = true;
+        }
+
         // Stays mapped while hidden so showing never waits on a new surface; the empty mask lets input through.
         visible: true
+        onVisibleChanged: Qt.callLater(reopen)
         screen: root.focusedScreen()
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
