@@ -47,14 +47,14 @@ hl.workspace_rule({
 
 hl.workspace_rule({
     workspace = "1",
-    default_name = "browse",
+    default_name = "1:browse",
     persistent = true,
     monitor = "desc:Dell Inc. DELL S2721QS CFN9M43",
 })
 
 hl.workspace_rule({
     workspace = "2",
-    default_name = "code",
+    default_name = "2:code",
     persistent = true,
     monitor = "desc:Dell Inc. DELL S2721QS CFN9M43",
     default = true,
@@ -62,7 +62,7 @@ hl.workspace_rule({
 
 hl.workspace_rule({
     workspace = "3",
-    default_name = "learn",
+    default_name = "3:learn",
     persistent = true,
     monitor = "desc:Dell Inc. DELL S2721QS CFN9M43",
 })
@@ -145,6 +145,84 @@ hl.device({
     name = "lite-on-tech-ibm-usb-keyboard-with-ultranav",
     kb_file = home .. "/.config/hypr/keymaps/ultranav-caps-shift.xkb",
 })
+
+local fixedWorkspaces = 3
+local workspaceNameLength = 16
+local terminalClasses = { alacritty = true, foot = true, kitty = true, ["org.wezfurlong.wezterm"] = true }
+local generatedNamesPath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr/" .. (os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or "") .. "/workspace-names"
+local generatedNames = {}
+
+local savedNames = io.open(generatedNamesPath, "r")
+if savedNames then
+    for line in savedNames:lines() do
+        local id, name = line:match("^(%d+)\t(.*)$")
+        if id then generatedNames[tonumber(id)] = name end
+    end
+    savedNames:close()
+end
+
+local function rememberGeneratedName(id, name)
+    if generatedNames[id] == name then return end
+    generatedNames[id] = name
+    local file = io.open(generatedNamesPath, "w")
+    if not file then return end
+    for savedId, savedName in pairs(generatedNames) do file:write(savedId, "\t", savedName, "\n") end
+    file:close()
+end
+
+local function programName(window)
+    local class = window.class:lower()
+    local title = window.title:gsub("^[^%w~/.]+", "")
+    if terminalClasses[class] and title ~= "" then
+        if title:match("^[~/]%S*$") then return title:match("([^/]+)/*$") or title end
+        return title
+    end
+    local name = class:match("^[%w_-]+%.[%w_-]+%.(.+)$") or class
+    local suffixes = { "-nightly", "-stable", "-beta", "-origin", "-browser", "-desktop" }
+    for _, suffix in ipairs(suffixes) do
+        if #name > #suffix and name:sub(-#suffix) == suffix then name = name:sub(1, -#suffix - 1) end
+    end
+    return name
+end
+
+local function generatedName(workspace)
+    local window = workspace.last_window or hl.get_workspace_windows(workspace)[1]
+    local name = window and programName(window) or ""
+    if name == "" then return tostring(workspace.id) end
+    local cut = utf8.len(name) and utf8.offset(name, workspaceNameLength + 1)
+    if cut and cut <= #name then name = name:sub(1, cut - 1):gsub("%s+$", "") .. "…" end
+    return workspace.id .. ":" .. name
+end
+
+local function nameWorkspaces()
+    for _, workspace in ipairs(hl.get_workspaces()) do
+        local id = workspace.id
+        if id and id > fixedWorkspaces then
+            local current, name = workspace.name, generatedName(workspace)
+            -- Names set by hand (rename-workspace.sh) are kept.
+            if current == name then
+                rememberGeneratedName(id, name)
+            elseif current == tostring(id) or current == generatedNames[id] then
+                rememberGeneratedName(id, name)
+                hl.dispatch(hl.dsp.workspace.rename({ workspace = id, name = name }))
+            end
+        end
+    end
+end
+
+local namingPending = false
+local function scheduleNaming()
+    if namingPending then return end
+    namingPending = true
+    hl.timer(function()
+        namingPending = false
+        nameWorkspaces()
+    end, { timeout = 50, type = "oneshot" })
+end
+
+for _, event in ipairs({ "window.open", "window.destroy", "window.active", "window.title", "window.class", "window.move_to_workspace", "config.reloaded" }) do
+    hl.on(event, scheduleNaming)
+end
 
 pcall(require, "layouts")
 require("keybinds")

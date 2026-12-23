@@ -57,13 +57,6 @@ size = "50% 50%"
 unfocus = "hide"
 lazy = true
 
-[scratchpads.ostui]
-animation = ""
-command = "alacritty --class ostui -e ~/scripts/ostui-launch"
-class = "ostui"
-size = "75% 75%"
-lazy = true
-
 [scratchpads.kitty]
 animation = "fromTop"
 command = "kitty --class kitty-dropterm"

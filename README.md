@@ -243,7 +243,6 @@ Per-host Hyprland config: `.config/hypr/devices/<host>.lua`.
 │   ├── op-env-sync.sh
 │   ├── open-wez-yabai
 │   ├── open-work-repo-link.sh
-│   ├── ostui-launch
 │   ├── pass-backup.sh
 │   ├── passff.sh
 │   ├── pass-restore.sh

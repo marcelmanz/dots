@@ -157,14 +157,8 @@ ShellRoot {
         screen: root.focusedScreen()
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        anchors {
-            bottom: true
-            left: true
-        }
-        margins {
-            bottom: 40
-            left: 12
-        }
+        anchors.top: true
+        margins.top: 12
         implicitWidth: root.cardWidth
         implicitHeight: card.implicitHeight
 

@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-
-exec ostui --mpris auth --password "$(rbw get music.marcel.cool marcel)"

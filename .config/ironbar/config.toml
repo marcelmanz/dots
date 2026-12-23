@@ -7,6 +7,23 @@ ironvar_defaults = { touchpad = "󰤳" }
 
 [[start]]
 type = "custom"
+name = "workspaces"
+bar = [
+    { type = "label", label = "{{watch:~/scripts/hyprland/workspaces.sh}}" },
+    { type = "button", name = "ws-1", show_if = "#ws-1", transition_type = "none", label = "#ws-1-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })'" },
+    { type = "button", name = "ws-2", show_if = "#ws-2", transition_type = "none", label = "#ws-2-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'" },
+    { type = "button", name = "ws-3", show_if = "#ws-3", transition_type = "none", label = "#ws-3-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'" },
+    { type = "button", name = "ws-4", show_if = "#ws-4", transition_type = "none", label = "#ws-4-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 4 })'" },
+    { type = "button", name = "ws-5", show_if = "#ws-5", transition_type = "none", label = "#ws-5-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 5 })'" },
+    { type = "button", name = "ws-6", show_if = "#ws-6", transition_type = "none", label = "#ws-6-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 6 })'" },
+    { type = "button", name = "ws-7", show_if = "#ws-7", transition_type = "none", label = "#ws-7-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 7 })'" },
+    { type = "button", name = "ws-8", show_if = "#ws-8", transition_type = "none", label = "#ws-8-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 8 })'" },
+    { type = "button", name = "ws-9", show_if = "#ws-9", transition_type = "none", label = "#ws-9-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 9 })'" },
+    { type = "button", name = "ws-10", show_if = "#ws-10", transition_type = "none", label = "#ws-10-name", on_click = "!hyprctl dispatch 'hl.dsp.focus({ workspace = 10 })'" },
+]
+
+[[start]]
+type = "custom"
 name = "ostui"
 bar = [
     { type = "button", label = "󰝚", on_click = "!~/scripts/hyprland/music-toggle.sh" },
@@ -46,13 +63,6 @@ type = "custom"
 name = "keyboard-layout"
 bar = [
     { type = "button", label = "{{watch:~/scripts/hyprland/keyboard-layout.sh}}", on_click = "!hyprctl switchxkblayout all next" },
-]
-
-[[center]]
-type = "custom"
-name = "workspace"
-bar = [
-    { type = "button", label = "{{watch:~/scripts/hyprland/workspace-name.sh}}", on_click = "!qs ipc -p ~/.config/quickshell/workspaces call workspaces flash" },
 ]
 
 [[center]]

@@ -40,12 +40,12 @@ Ctrl+B still reaches the focused app, so tmux keeps working.
 | Mod+N       | Notes (SilverBullet)                   |
 | Mod+M       | Cinny                                  |
 | Mod+Shift+V | Volume mixer (pulsemixer)              |
-| Mod+Shift+M | Music (ostui), enters the music submap |
+| Mod+Shift+M | Music card, enters the music submap    |
 | Mod+Shift+N | nixbuild panel (home-manager switch)   |
 
 ## Music submap
 
-Esc or Mod+Shift+M hides ostui and leaves the submap.
+Esc or Mod+Shift+M hides the music card and leaves the submap.
 
 | Keys         | Action        |
 | ------------ | ------------- |

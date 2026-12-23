@@ -387,7 +387,6 @@ ShellRoot {
             case "workspacev2":
             case "focusedmonv2":
                 root.refresh();
-                root.flash();
                 break;
             case "movewindowv2": {
                 const [address, workspaceName] = event.data.split(",");
@@ -395,7 +394,8 @@ ShellRoot {
                 if (name)
                     root.scratchpadNames["0x" + address] = name;
                 root.refresh();
-                root.flash(!root.scratchpadNames["0x" + address]);
+                if (root.scratchpadNames["0x" + address])
+                    root.flash(false);
                 break;
             }
             case "urgent":
@@ -501,7 +501,7 @@ ShellRoot {
         anchors.right: true
         margins {
             bottom: root.ironbarHeight + root.screenGap
-            right: root.screenGap
+            left: root.screenGap
         }
         implicitHeight: root.islandHeight + root.secondRowHeight + root.chinHeight + root.chinGap + 12
         mask: Region { item: hitArea }
@@ -521,7 +521,7 @@ ShellRoot {
         Item {
             id: hitArea
             anchors.bottom: parent.bottom
-            anchors.right: parent.right
+            anchors.left: parent.left
             width: root.shown ? Math.max(root.animatedContentWidth, chin.width) : 0
             height: root.shown ? root.targetHeight + (root.scratchpads.length > 0 ? root.chinHeight + root.chinGap : 0) : 0
         }
@@ -529,13 +529,13 @@ ShellRoot {
         Item {
             id: drop
             anchors.bottom: parent.bottom
-            anchors.right: parent.right
+            anchors.left: parent.left
             width: root.bodyWidth
             height: root.animatedHeight
             visible: root.reveal > 0.005
             opacity: Math.max(0, Math.min(1, root.reveal / 0.6))
             scale: 0.9 + 0.1 * root.reveal
-            transformOrigin: Item.BottomRight
+            transformOrigin: Item.BottomLeft
 
             HoverHandler {
                 onHoveredChanged: {
@@ -772,7 +772,7 @@ ShellRoot {
 
             Rectangle {
                 id: chin
-                anchors.right: parent.right
+                anchors.left: parent.left
                 y: -height - root.chinGap
                 width: chinRow.implicitWidth + 20
                 height: root.chinHeight

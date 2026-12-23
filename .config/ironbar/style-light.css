@@ -76,12 +76,74 @@ button:hover {
     color: @color_strong;
 }
 
-.workspaces .item {
-    color: @color_muted;
+#workspaces {
+    min-width: 380px;
 }
 
-.workspaces .item.focused {
+#workspaces button {
+    margin: 0 7px;
+    min-width: 0;
+    padding: 0;
+    color: @color_muted;
+    background-image: linear-gradient(@color_strong, @color_strong);
+    background-repeat: no-repeat;
+    background-position: center 90%;
+    background-size: 0 2px;
+    transition: color 200ms ease, background-size 200ms ease;
+}
+
+#workspaces button:hover,
+#workspaces.visible-1 #ws-1,
+#workspaces.visible-2 #ws-2,
+#workspaces.visible-3 #ws-3,
+#workspaces.visible-4 #ws-4,
+#workspaces.visible-5 #ws-5,
+#workspaces.visible-6 #ws-6,
+#workspaces.visible-7 #ws-7,
+#workspaces.visible-8 #ws-8,
+#workspaces.visible-9 #ws-9,
+#workspaces.visible-10 #ws-10 {
+    color: @color_fg;
+}
+
+#workspaces.empty-1 #ws-1,
+#workspaces.empty-2 #ws-2,
+#workspaces.empty-3 #ws-3,
+#workspaces.empty-4 #ws-4,
+#workspaces.empty-5 #ws-5,
+#workspaces.empty-6 #ws-6,
+#workspaces.empty-7 #ws-7,
+#workspaces.empty-8 #ws-8,
+#workspaces.empty-9 #ws-9,
+#workspaces.empty-10 #ws-10 {
+    color: @color_disabled;
+}
+
+#workspaces.current-1 #ws-1,
+#workspaces.current-2 #ws-2,
+#workspaces.current-3 #ws-3,
+#workspaces.current-4 #ws-4,
+#workspaces.current-5 #ws-5,
+#workspaces.current-6 #ws-6,
+#workspaces.current-7 #ws-7,
+#workspaces.current-8 #ws-8,
+#workspaces.current-9 #ws-9,
+#workspaces.current-10 #ws-10 {
     color: @color_strong;
+    background-size: 100% 2px;
+}
+
+#workspaces.urgent-1 #ws-1,
+#workspaces.urgent-2 #ws-2,
+#workspaces.urgent-3 #ws-3,
+#workspaces.urgent-4 #ws-4,
+#workspaces.urgent-5 #ws-5,
+#workspaces.urgent-6 #ws-6,
+#workspaces.urgent-7 #ws-7,
+#workspaces.urgent-8 #ws-8,
+#workspaces.urgent-9 #ws-9,
+#workspaces.urgent-10 #ws-10 {
+    color: #c4501a;
 }
 
 .tray .item image {
@@ -238,13 +300,12 @@ popover modelbutton:hover {
     color: #c62828;
 }
 
-#workspace label {
-    color: @color_strong;
-    font-weight: bold;
-}
-
 box.focused {
     margin: 0 24px;
+}
+
+#ostui {
+    margin-left: 16px;
 }
 
 #cpu {
