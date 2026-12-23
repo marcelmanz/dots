@@ -1,4 +1,7 @@
-@import "font.css";
+* {
+    font-family: "Myna Nerd Font";
+    font-size: 10pt;
+}
 @import "tray.css";
 
 @define-color color_bg #e0e4de;

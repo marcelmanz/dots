@@ -3,7 +3,7 @@
 bar="main"
 bar_height=35
 
-if [ "$(ironbar bar "$bar" get-visible)" = "true" ]; then
+if [ "$(ironbar bar "$bar" get-visible | head -n1)" = "true" ]; then
 	visible=false
 else
 	visible=true

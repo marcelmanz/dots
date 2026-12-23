@@ -1,4 +1,7 @@
-@import "font.css";
+* {
+    font-family: "Myna Nerd Font";
+    font-size: 10pt;
+}
 
 @define-color color_bg #000000;
 @define-color color_surface #141414;
