@@ -4,7 +4,7 @@ alias l="ls"
 
 alias workspace="~/scripts/workspace.sh"
 alias lm="eza -l --no-permissions --no-user"
-# alias cowlol="cowsay hello | lolcat"
+alias cowlol="cowsay hello | lolcat"
 alias hfpull="~/scripts/hf-pull.sh"
 alias unzipr="~/scripts/unzip-rename.sh"
 alias cp="cp -i"
