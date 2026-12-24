@@ -548,6 +548,10 @@ fi
 # 	eval "$(gcs --completion bash)"
 # fi
 
+# if command -v nuit >/dev/null 2>&1; then
+# 	source <(nuit completions bash)
+# fi
+
 if command -v timer >/dev/null 2>&1; then
 	eval "$(timer completion bash)"
 fi

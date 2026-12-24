@@ -570,8 +570,8 @@ multiplier = 3
 save_to_clipboard = false
 semantic_escape_chars = ",│`|:\"' ()[]{}<>"
 
-# [shell]
-# program = "/usr/bin/nu"
+[terminal.shell]
+program = "bash"
 
 [window]
 decorations = "buttonless"
@@ -593,3 +593,5 @@ import = [
   "~/.config/alacritty/themes/base-minimal.toml",
   "~/.cache/alacritty-theme.toml"
 ]
+
+[terminal]

@@ -135,6 +135,19 @@ $env.config = {
     ]
   }
   {
+    name: completion_menu
+    modifier: none
+    keycode: tab
+    mode: [vi_normal vi_insert emacs]
+    event: {
+      until: [
+        { send: menu name: completion_menu }
+        { send: menunext }
+        { edit: complete }
+      ]
+    }
+  }
+  {
     name: completion_previous
     modifier: shift
     keycode: backtab
@@ -200,7 +213,6 @@ $env.PROMPT_MULTILINE_INDICATOR = {colored_error_prompt ':> '}
 # --------------------------------END OF FILE--------------------------------- #
 # External sources
 
-# use ~/.cache/starship/init.nu
 # use external/fnm.nu
 
 source ~/.zoxide.nu

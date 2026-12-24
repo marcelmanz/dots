@@ -158,11 +158,33 @@ def pos_git_path [path: string] {
   }
 }
 
+def git_status_symbols [] {
+  let status = do { ^git status --porcelain --branch } | complete | get stdout | lines
+  if ($status | is-empty) {
+    return ""
+  }
+
+  let branch = $status | first
+  let codes = $status | skip 1 | str substring 0..1
+  let symbols = [
+    (if ($codes | any {|code| $code =~ '^(U.|.U|AA|DD)$' }) { "=" })
+    (if ($codes | any {|code| $code =~ '^(D.|.D)$' }) { "✘" })
+    (if ($codes | any {|code| $code =~ '^R' }) { "»" })
+    (if ($codes | any {|code| $code =~ '^.M$' }) { "!" })
+    (if ($codes | any {|code| $code =~ '^[MATC]' }) { "+" })
+    (if "??" in $codes { "?" })
+    (if $branch =~ '\[.*ahead' { "⇡" })
+    (if $branch =~ '\[.*behind' { "⇣" })
+  ] | str join
+
+  if ($symbols | is-empty) { "" } else { colored_string $"[($symbols)]" 'red_bold' }
+}
+
 def get_dev_env_path [path:string] {
     let pos_ruby_path = ruby_path $path
     let pos_node_path = node_path $pos_ruby_path
     let post_git_path = pos_git_path $pos_node_path
-    let git_status = ^starship module git_status
+    let git_status = git_status_symbols
 
     $post_git_path + " " + $git_status
 }
