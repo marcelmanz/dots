@@ -26,7 +26,7 @@
 	algorithm = histogram
 	; tool = difftastic
 	; external = difft
-	external = omnidiff
+	; external = omnidiff
 	tool = omnidiff
 
 ; [difftool]
