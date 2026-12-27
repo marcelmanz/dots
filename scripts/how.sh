@@ -5,6 +5,8 @@ source "$(dirname "$(readlink -f "$0")")/lib/rbw-secrets.sh"
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/how"
 CACHE_DIR="$STATE_DIR/cache"
+# For quick how queries, speed matters more than max capability
+model="hf:deepseek-ai/DeepSeek-V4.1-Flash"
 
 terminal_session_id() {
 	local stat fields leader
@@ -218,7 +220,7 @@ finish() {
 }
 
 is_follow_up=false
-cache_key="$q"
+cache_key="$model"$'\n'"$q"
 if [[ -f "$CURRENT_SESSION_FILE" || -f "$PENDING_CONTEXT_FILE" ]]; then
 	is_follow_up=true
 	cache_key="$CONVERSATION_DIR"$'\n'"$q"
@@ -265,9 +267,6 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
-# Use Synthetic's fast small text model
-# For quick how queries, speed matters more than max capability
-model="syn:small:text"
 load_rbw_secret SYNTHETIC_API_KEY 'synthetic.new api-key'
 
 cmd=(pi -ne --provider synthetic --model "$model" --exclude-tools "edit,write" --session-dir "$CONVERSATION_DIR" --mode json -p)
