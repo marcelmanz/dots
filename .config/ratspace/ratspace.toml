@@ -85,6 +85,9 @@ keys = [
   { key = "7", with = "shift", action = "MovePaneToTab7" },
   { key = "8", with = "shift", action = "MovePaneToTab8" },
   { key = "9", with = "shift", action = "MovePaneToTab9" },
+
+  # Custom commands
+  { key = "p", with = "shift", action = "ToggleComponent", component = "power-selector.sh" },
 ]
 
 [bindings.space]

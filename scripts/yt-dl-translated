@@ -189,7 +189,7 @@ def ask_model(key, system, user):
             "chat_template_kwargs": {"thinking": False},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         }).encode(),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "yt-download-translated"},
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "yt-dl-translated"},
     )
     with urllib.request.urlopen(request, timeout=120) as response:
         content = json.load(response)["choices"][0]["message"]["content"]
@@ -260,6 +260,10 @@ def write_srt(cues, path):
     path.write_text("\n".join(blocks), encoding="utf-8")
 
 
+def slugify(text):
+    return re.sub(r"[\W_]+", "-", re.sub(r"['’]", "", text.lower())).strip("-")
+
+
 def main():
     sys.stdout.reconfigure(line_buffering=True)
     parser = argparse.ArgumentParser(
@@ -273,7 +277,7 @@ def main():
         if not shutil.which(command):
             sys.exit(f"{command} is required but not installed")
 
-    with tempfile.TemporaryDirectory(prefix="yt-download-translated-", dir="/var/tmp") as directory:
+    with tempfile.TemporaryDirectory(prefix="yt-dl-translated-", dir="/var/tmp") as directory:
         work_dir = Path(directory)
         print("Fetching video info...")
         info_file = work_dir / "info.json"
@@ -307,8 +311,8 @@ def main():
             "-o", str(work_dir / "video.%(ext)s"),
         )
 
-        safe_title = re.sub(r'[/\\:*?"<>|\x00-\x1f]+', "-", info["title"]).strip(" .-")[:80]
-        output_file = Path.cwd() / f"{safe_title} [{info['id']}].{re.sub(r'[^\w-]+', '-', code)}.mp4"
+        name_parts = [slugify(info["title"])[:80].strip("-"), info["id"].lower()]
+        output_file = Path.cwd() / f"{'-'.join(filter(None, name_parts))}.{slugify(code)}.mp4"
         print("Burning subtitles...")
         subprocess.run(
             ["ffmpeg", "-hide_banner", "-loglevel", "error", "-stats", "-nostdin", "-y", "-i", "video.mkv",

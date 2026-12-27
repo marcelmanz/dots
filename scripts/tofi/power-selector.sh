@@ -4,6 +4,30 @@ if pkill -x bemenu >/dev/null 2>&1; then
 	exit 0
 fi
 
+switch_to_greeter() {
+	busctl --system call org.freedesktop.DisplayManager \
+		/org/freedesktop/DisplayManager/Seat0 \
+		org.freedesktop.DisplayManager.Seat SwitchToGreeter
+}
+
+lock() {
+	if [[ -n $RATSPACE_SOCKET ]]; then
+		switch_to_greeter
+	else
+		hyprlock || loginctl lock-session
+	fi
+}
+
+log_out() {
+	if [[ -n $RATSPACE_SOCKET ]]; then
+		ratspace detach
+	elif [[ -n $HYPRLAND_INSTANCE_SIGNATURE ]]; then
+		hyprctl dispatch 'hl.dsp.exit()'
+	else
+		loginctl terminate-session "$(loginctl show-seat seat0 -p ActiveSession --value)"
+	fi
+}
+
 entries="Lock\nLock & Suspend\nLogout\nReboot\nShutdown\nSuspend"
 
 selected=$(echo -e "$entries" | ~/scripts/themed-bemenu -p "power:" | awk '{print $0}')
@@ -12,14 +36,16 @@ selected=$(echo -e "$entries" | ~/scripts/themed-bemenu -p "power:" | awk '{prin
 
 case "$selected" in
 "Lock")
-	hyprlock
+	lock
 	;;
 "Lock & Suspend")
-	hyprlock &
-	disown && systemctl suspend
+	lock &
+	disown
+	sleep 1
+	systemctl suspend
 	;;
 "Logout")
-	hyprctl dispatch 'hl.dsp.exit()'
+	log_out
 	;;
 "Suspend")
 	systemctl suspend
