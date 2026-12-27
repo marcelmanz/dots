@@ -86,8 +86,29 @@ keys = [
   { key = "8", with = "shift", action = "MovePaneToTab8" },
   { key = "9", with = "shift", action = "MovePaneToTab9" },
 
+  # Hyprland keys that are free in the ratspace defaults
+  { key = "k", action = "FocusPreviousPane" },
+  { key = "j", action = "FocusNextPane" },
+  { key = "h", with = "shift", action = "MoveLeft" },
+  { key = "l", with = "shift", action = "MoveRight" },
+  { key = "k", with = "shift", action = "MoveUp" },
+  { key = "j", with = "shift", action = "MoveDown" },
+  { key = "v", action = "ToggleFloatingPane" },
+
   # Custom commands
-  { key = "p", with = "shift", action = "ToggleComponent", component = "power-selector.sh" },
+  # { key = "p", with = "ctrl", action = "ToggleComponent", component = "power-menu" },
+  # { key = "p", with = "shift", action = "ToggleComponent", component = "password-menu" },
+  # { key = "c", with = "shift", action = "ToggleComponent", component = "script-menu" },
+  # { key = "e", with = "shift", action = "ToggleComponent", component = "emoji-menu" },
+  # { key = "b", action = "ToggleComponent", component = "bluetooth-menu" },
+  # { key = "u", action = "ToggleComponent", component = "vpn-menu" },
+  # { key = "o", action = "ToggleComponent", component = "browser-personal" },
+  # { key = "o", with = "shift", action = "ToggleComponent", component = "browser-ai" },
+  # { key = "g", with = "shift", action = "ToggleComponent", component = "browser-gemini" },
+  # { key = "d", with = "shift", action = "ToggleComponent", component = "recent-files" },
+  # { key = "v", with = "shift", action = "ToggleComponent", component = "volume-mixer" },
+  # { key = "w", with = "shift", action = "ToggleComponent", component = "projectw-toggle" },
+  # { key = "r", with = "shift", action = "ToggleComponent", component = "ratspace-reload" },
 ]
 
 [bindings.space]
