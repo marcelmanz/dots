@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$(readlink -f "$0")")/lib/rbw-secrets.sh"
+LIB_DIR="$(dirname "$(readlink -f "$0")")/lib"
+source "$LIB_DIR/rbw-secrets.sh"
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/how"
 CACHE_DIR="$STATE_DIR/cache"
@@ -37,6 +38,7 @@ new_conversation=false
 no_cache=false
 background=false
 show_last=false
+allow_commands=false
 pager=""
 query_parts=()
 
@@ -52,6 +54,10 @@ while [[ $# -gt 0 ]]; do
 		;;
 	--bg)
 		background=true
+		shift
+		;;
+	--yes | -y)
+		allow_commands=true
 		shift
 		;;
 	--last)
@@ -194,6 +200,7 @@ if $background; then
 	load_rbw_secret SYNTHETIC_API_KEY 'synthetic.new api-key'
 	background_args=()
 	! $no_cache || background_args+=(--no-cache)
+	! $allow_commands || background_args+=(--yes)
 	HOW_BACKGROUND_CONVERSATION="$CONVERSATION_DIR" setsid "$0" "${background_args[@]}" <<<"$q" >/dev/null 2>&1 &
 	printf '%s\n' "$q" >"$CONVERSATION_DIR/running-$!"
 	echo "asking in the background, read the answer with: how --last"
@@ -269,7 +276,9 @@ trap 'exit 143' TERM HUP
 
 load_rbw_secret SYNTHETIC_API_KEY 'synthetic.new api-key'
 
-cmd=(pi -ne --provider synthetic --model "$model" --exclude-tools "edit,write" --session-dir "$CONVERSATION_DIR" --mode json -p)
+export HOW_APPROVAL_DIR="$work_dir/approvals"
+mkdir "$HOW_APPROVAL_DIR"
+cmd=(pi -ne -e "$LIB_DIR/how-approval.ts" --provider synthetic --model "$model" --exclude-tools "edit,write" --session-dir "$CONVERSATION_DIR" --mode json -p)
 parent_session=""
 if [[ -f "$CURRENT_SESSION_FILE" ]]; then
 	parent_session="$(<"$CURRENT_SESSION_FILE")"
@@ -277,7 +286,7 @@ if [[ -f "$CURRENT_SESSION_FILE" ]]; then
 fi
 
 prompt='Answer concisely in Markdown, without wrapping the whole answer in a code block.
-You can run shell commands with the bash tool. Run read-only ones to check the facts, and any command I explicitly ask you to run. Never change anything I did not ask you to.
+You can run shell commands with the bash tool, but I have to approve each one, so only run what you need to check the facts or what I explicitly ask for. Keep them short, quick and read-only: no fetching or other slow network calls, since they are stopped after 30 seconds. Never change anything I did not ask you to.
 When I ask how to do something, put the one command you recommend in a ```bash block instead of running it.'
 if [[ -f "$PENDING_CONTEXT_FILE" ]]; then
 	mv "$PENDING_CONTEXT_FILE" "$work_dir/context"
@@ -303,7 +312,9 @@ exec {events}< <(exec jq --unbuffered -Rr '
 	elif .type == "tool_execution_start" then
 		["tool_start", .toolCallId,
 			(if .toolName == "bash" then .args.command
-			else .toolName + " " + ([.args | .. | strings] | first // "") end | one_line)]
+			else .toolName + " " + ([.args | .. | strings] | first // "") end | one_line),
+			(if .toolName == "read" then "" elif .toolName == "bash" then .args.command
+			else .toolName + " " + (.args | tostring) end | gsub("[^[:print:]\n\t]"; "?"))]
 	elif .type == "tool_execution_end" then
 		[(if .isError then "tool_failed" else "tool_done" end), .toolCallId]
 	else empty end
@@ -313,7 +324,9 @@ exec {events}< <(exec jq --unbuffered -Rr '
 frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
 columns="$(tput cols 2>/dev/null || echo 80)"
 status_text="thinking…"
+status_since=$SECONDS
 declare -A tool_labels=()
+declare -A denied_tools=()
 session_id=""
 result=""
 error=""
@@ -354,22 +367,58 @@ end_text() {
 	print_block
 }
 
+set_status() {
+	[[ "$status_text" == "$1" ]] || status_since=$SECONDS
+	status_text="$1"
+}
+
+decide_approval() {
+	local id="$1" command="$2" key="" line rows=1 decision=deny
+	if $allow_commands; then
+		decision=allow
+	elif $show_status && : 2>/dev/null </dev/tty; then
+		while read -rsn1 -t 0.01 </dev/tty; do :; done
+		printf '\r\033[K%s\nallow it? [y/N/a] ' "$command"
+		read -rsn1 key </dev/tty || key=""
+		while IFS= read -r line; do
+			line="${line//$'\t'/        }"
+			rows=$((rows + 1 + (${#line} > 0 ? (${#line} - 1) / columns : 0)))
+		done <<<"$command"
+		printf '\r\033[%sA\033[J' "$((rows - 1))"
+		case "$key" in
+		y | Y) decision=allow ;;
+		a | A)
+			decision=allow
+			allow_commands=true
+			;;
+		esac
+	fi
+	[[ "$decision" == allow ]] || denied_tools[$id]=true
+	printf '%s\n' "$decision" >"$work_dir/decision"
+	mv "$work_dir/decision" "$HOW_APPROVAL_DIR/${id//[^A-Za-z0-9_-]/_}"
+}
+
 show_tool_result() {
 	if $show_status; then
-		printf '\r\033[K%s %s\n' "$1" "${tool_labels[$2]:0:columns-3}"
+		if [[ -n "${denied_tools[$2]:-}" ]]; then
+			printf '\r\033[K%s\n' "- not run: ${tool_labels[$2]:0:columns-12}"
+		else
+			printf '\r\033[K%s %s\n' "$1" "${tool_labels[$2]:0:columns-3}"
+		fi
 		trace_shown=true
 	fi
 	unset 'tool_labels[$2]'
-	status_text="thinking…"
-	local label
-	for label in "${tool_labels[@]}"; do status_text="$label"; done
+	local label newest="thinking…"
+	for label in "${tool_labels[@]}"; do newest="$label"; done
+	set_status "$newest"
 }
 
 handle_event() {
-	local kind value label
-	IFS=$'\t' read -r kind value label <<<"$1"
+	local kind value label command
+	IFS=$'\t' read -r kind value label command <<<"$1"
 	printf -v value '%b' "$value"
 	printf -v label '%b' "$label"
+	printf -v command '%b' "$command"
 	case "$kind" in
 	session) session_id="$value" ;;
 	text) add_text "$value" ;;
@@ -384,7 +433,8 @@ handle_event() {
 		;;
 	tool_start)
 		tool_labels[$value]="$label"
-		status_text="$label"
+		[[ -z "$command" ]] || decide_approval "$value" "$command"
+		set_status "$label"
 		;;
 	tool_done) show_tool_result ✓ "$value" ;;
 	tool_failed) show_tool_result ✗ "$value" ;;
@@ -403,7 +453,9 @@ while true; do
 		break
 	fi
 	if $show_status; then
-		printf '\r\033[K%s %s' "${frames[${EPOCHREALTIME//[.,]/} / 80000 % ${#frames[@]}]}" "${status_text:0:columns-3}"
+		status_line="$status_text"
+		((SECONDS - status_since < 3)) || status_line="$((SECONDS - status_since))s $status_text"
+		printf '\r\033[K%s %s' "${frames[${EPOCHREALTIME//[.,]/} / 80000 % ${#frames[@]}]}" "${status_line:0:columns-3}"
 	fi
 done
 exec {events}<&-
