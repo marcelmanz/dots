@@ -533,8 +533,8 @@ hl.config({
         kb_model = "",
         kb_options = "",
         kb_rules = "",
-        repeat_rate = 55,
-        repeat_delay = 300,
+        repeat_rate = 80,
+        repeat_delay = 180,
         follow_mouse = 0,
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
         touchpad = {

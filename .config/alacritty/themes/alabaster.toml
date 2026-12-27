@@ -31,4 +31,4 @@ cyan    = "#4AC9E2"
 white   = "#FFFFFF"
 
 [window]
-opacity = 0.8
+opacity = 1.0

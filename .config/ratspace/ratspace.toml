@@ -1,5 +1,171 @@
 [font]
-family = "IosevkaTerm Nerd Font"
+family = "Myna"
+size = 32.0
+
+[keyboard]
+repeat_delay = 180
+repeat_rate = 80
+
+[pointer]
+# cursor_theme = "Adwaita"
+cursor_size = 25
+touchpad_acceleration = 0.3 # from -1.0 to 1.0
+mouse_acceleration = 0.0
+
+[output]
+scale = 2.0
+
+[env]
+TERM = "xterm-256color"
 
 [bar]
 command = []
+position = "bottom" # top or bottom
+font_size = 22.0
+status_colors = "provider" # theme or provider
+
+[bindings.terminal]
+keys = [
+  { key = "c", with = "ctrl|shift", action = "Copy" },
+  { key = "v", with = "ctrl|shift", action = "Paste" },
+]
+
+[bindings.multiplexer]
+leader = "alt"
+keys = [
+  { key = "Shift", action = "ShowBar" },
+  { key = "n", action = "NewPane" },
+  { key = "c", action = "ToggleComponent", component = "picker" },
+  { key = "e", action = "ToggleComponent", component = "explorer" },
+  { key = "a", action = "ToggleComponent", component = "activity" },
+  { key = "p", action = "ToggleComponent", component = "ports" },
+  { key = "y", action = "ToggleComponent", component = "clipboard" },
+  { key = "q", action = "ClosePane" },
+  { key = "w", action = "CloseWindow" },
+  { key = "t", action = "NewTab" },
+  { key = "x", action = "CloseTab" },
+  { key = "]", action = "NextTab" },
+  { key = "[", action = "PreviousTab" },
+  { key = "\\", action = "CycleLayout" },
+  { key = "f", action = "ToggleFloatingPane" },
+  { key = "h", action = "FocusPreviousPane" },
+  { key = "l", action = "FocusNextPane" },
+  { key = "Enter", action = "ToggleTerminalFocus" },
+  { key = "=", action = "IncreasePaneFontSize" },
+  { key = "-", action = "DecreasePaneFontSize" },
+  { key = "0", action = "ResetPaneFontSize" },
+  { key = "=", with = "shift", action = "IncreaseFontSize" },
+  { key = "-", with = "shift", action = "DecreaseFontSize" },
+  { key = "0", with = "shift", action = "ResetFontSize" },
+  { key = "Space", action = "ToggleSpace" },
+  { key = "r", action = "ResizeMode" },
+  { key = "m", action = "MoveMode" },
+  { key = "1", action = "Tab1" },
+  { key = "2", action = "Tab2" },
+  { key = "3", action = "Tab3" },
+  { key = "4", action = "Tab4" },
+  { key = "5", action = "Tab5" },
+  { key = "6", action = "Tab6" },
+  { key = "7", action = "Tab7" },
+  { key = "8", action = "Tab8" },
+  { key = "9", action = "Tab9" },
+]
+
+[bindings.space]
+leader = "alt"
+keys = [
+  { key = "0", with = "ctrl", action = "ResetView" },
+  { key = "f", action = "ToggleFullscreen" },
+  { key = "Left", action = "PanLeft" },
+  { key = "Right", action = "PanRight" },
+  { key = "Up", action = "PanUp" },
+  { key = "Down", action = "PanDown" },
+  { key = "=", with = "ctrl", action = "ZoomIn" },
+  { key = "-", with = "ctrl", action = "ZoomOut" },
+  { key = "h", with = "shift", action = "MoveLeft" },
+  { key = "l", with = "shift", action = "MoveRight" },
+  { key = "k", with = "shift", action = "MoveUp" },
+  { key = "j", with = "shift", action = "MoveDown" },
+]
+
+# In resize and move modes these keys also work after you release the leader.
+[bindings.resize]
+leader = "alt"
+keys = [
+  { key = "Escape", action = "ExitResize" },
+  { key = "Enter", action = "ExitResize" },
+  { key = "h", action = "ResizeLeft" },
+  { key = "l", action = "ResizeRight" },
+  { key = "k", action = "ResizeUp" },
+  { key = "j", action = "ResizeDown" },
+  { key = "Left", action = "ResizeLeft" },
+  { key = "Right", action = "ResizeRight" },
+  { key = "Up", action = "ResizeUp" },
+  { key = "Down", action = "ResizeDown" },
+]
+
+[bindings.move]
+leader = "alt"
+keys = [
+  { key = "Escape", action = "ExitMove" },
+  { key = "Enter", action = "ExitMove" },
+  { key = "h", action = "MoveLeft" },
+  { key = "l", action = "MoveRight" },
+  { key = "k", action = "MoveUp" },
+  { key = "j", action = "MoveDown" },
+  { key = "Left", action = "MoveLeft" },
+  { key = "Right", action = "MoveRight" },
+  { key = "Up", action = "MoveUp" },
+  { key = "Down", action = "MoveDown" },
+]
+
+[compositor.style]
+border = "none" # none, plain, rounded, double, or thick
+active_border_color = "#74879a"
+inactive_border_color = "#465363"
+
+[theme]
+foreground = "#d6deeb"
+background = "#111827"
+
+[theme.bar]
+text = "#cbd5e1"
+muted = "#8a9aaa"
+active = "#27384d"
+selected = "#273344"
+inactive = "#1b2534"
+
+[theme.ui]
+text = "#cbd5e1"
+muted = "#8a9aaa"
+active = "#27384d"
+selected = "#273344"
+inactive = "#1b2534"
+
+[theme.space]
+background = "#111827"
+star_dim = "#39485b"
+star_medium = "#58697e"
+star_bright = "#8292a5"
+twinkle_strength = 64 # set to 0 to disable
+twinkle_interval_ms = 150 # set to 0 to disable
+
+[theme.normal]
+black = "#011627"
+red = "#ef5350"
+green = "#addb67"
+yellow = "#ecc48d"
+blue = "#82aaff"
+magenta = "#c792ea"
+cyan = "#7fdbca"
+white = "#d6deeb"
+
+[theme.bright]
+black = "#64748b"
+red = "#ff6b6b"
+green = "#c5e478"
+yellow = "#f2d49f"
+blue = "#a3bcff"
+magenta = "#d6adf5"
+cyan = "#a1e8db"
+white = "#ffffff"
