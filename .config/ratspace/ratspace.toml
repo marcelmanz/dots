@@ -28,21 +28,25 @@ status_colors = "provider" # theme or provider
 keys = [
   { key = "c", with = "ctrl|shift", action = "Copy" },
   { key = "v", with = "ctrl|shift", action = "Paste" },
+  { key = "Space", with = "ctrl|shift", action = "ToggleViMode" },
 ]
 
 [bindings.multiplexer]
 leader = "alt"
 keys = [
   { key = "Shift", action = "ShowBar" },
+  { key = "d", action = "Detach" },
   { key = "n", action = "NewPane" },
+  { key = "n", with = "shift", action = "NewPaneHome" },
+  { key = "p", action = "TogglePin" },
+  { key = "e", action = "EditScrollback" },
   { key = "c", action = "ToggleComponent", component = "picker" },
-  { key = "e", action = "ToggleComponent", component = "explorer" },
-  { key = "a", action = "ToggleComponent", component = "activity" },
-  { key = "p", action = "ToggleComponent", component = "ports" },
   { key = "y", action = "ToggleComponent", component = "clipboard" },
   { key = "q", action = "ClosePane" },
+  { key = "q", with = "shift", action = "ClosePane" },
   { key = "w", action = "CloseWindow" },
   { key = "t", action = "NewTab" },
+  { key = "t", with = "shift", action = "NewTabHome" },
   { key = "x", action = "CloseTab" },
   { key = "]", action = "NextTab" },
   { key = "[", action = "PreviousTab" },
@@ -50,7 +54,10 @@ keys = [
   { key = "f", action = "ToggleFloatingPane" },
   { key = "h", action = "FocusPreviousPane" },
   { key = "l", action = "FocusNextPane" },
-  { key = "Enter", action = "ToggleTerminalFocus" },
+  { key = "a", action = "NextAttention" },
+  { key = "a", with = "shift", action = "ReturnFromAttention" },
+  { key = "Enter", action = "SpawnTerminal" },
+  { key = "Enter", with = "shift", action = "ToggleTerminalFocus" },
   { key = "=", action = "IncreasePaneFontSize" },
   { key = "-", action = "DecreasePaneFontSize" },
   { key = "0", action = "ResetPaneFontSize" },
@@ -69,11 +76,21 @@ keys = [
   { key = "7", action = "Tab7" },
   { key = "8", action = "Tab8" },
   { key = "9", action = "Tab9" },
+  { key = "1", with = "shift", action = "MovePaneToTab1" },
+  { key = "2", with = "shift", action = "MovePaneToTab2" },
+  { key = "3", with = "shift", action = "MovePaneToTab3" },
+  { key = "4", with = "shift", action = "MovePaneToTab4" },
+  { key = "5", with = "shift", action = "MovePaneToTab5" },
+  { key = "6", with = "shift", action = "MovePaneToTab6" },
+  { key = "7", with = "shift", action = "MovePaneToTab7" },
+  { key = "8", with = "shift", action = "MovePaneToTab8" },
+  { key = "9", with = "shift", action = "MovePaneToTab9" },
 ]
 
 [bindings.space]
 leader = "alt"
 keys = [
+  { key = "s", action = "Snapshots" },
   { key = "0", with = "ctrl", action = "ResetView" },
   { key = "f", action = "ToggleFullscreen" },
   { key = "Left", action = "PanLeft" },
