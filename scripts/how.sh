@@ -16,12 +16,25 @@ terminal_session_id() {
 	printf '%s-%s' "$leader" "${fields[19]:-0}"
 }
 
-CONVERSATION_DIR="${XDG_RUNTIME_DIR:-$STATE_DIR}/how/$(terminal_session_id)"
-CACHED_EXCHANGE_FILE="$CONVERSATION_DIR/cached-exchange.md"
+in_background=false
+if [[ -n "${HOW_BACKGROUND_CONVERSATION:-}" ]]; then
+	in_background=true
+	CONVERSATION_DIR="$HOW_BACKGROUND_CONVERSATION"
+	unset HOW_BACKGROUND_CONVERSATION
+else
+	CONVERSATION_DIR="${XDG_RUNTIME_DIR:-$STATE_DIR}/how/$(terminal_session_id)"
+fi
+CURRENT_SESSION_FILE="$CONVERSATION_DIR/current-session"
+PENDING_CONTEXT_FILE="$CONVERSATION_DIR/pending-context.md"
+LAST_QUESTION_FILE="$CONVERSATION_DIR/last-question"
+LAST_ANSWER_FILE="$CONVERSATION_DIR/last-answer.md"
+RUNNING_FILE="$CONVERSATION_DIR/running-$$"
 mkdir -p "$CACHE_DIR" "$CONVERSATION_DIR"
 
 new_conversation=false
 no_cache=false
+background=false
+show_last=false
 pager=""
 query_parts=()
 
@@ -35,6 +48,14 @@ while [[ $# -gt 0 ]]; do
 		no_cache=true
 		shift
 		;;
+	--bg)
+		background=true
+		shift
+		;;
+	--last)
+		show_last=true
+		shift
+		;;
 	--pager)
 		pager="$2"
 		shift 2
@@ -46,8 +67,106 @@ while [[ $# -gt 0 ]]; do
 	esac
 done
 
+render_markdown() {
+	if command -v bat >/dev/null && [[ -t 1 ]]; then
+		bat --language markdown --paging never --style plain
+	else
+		cat
+	fi
+}
+
+show_answer() {
+	if [[ -n "$pager" ]]; then
+		$pager <<<"$1"
+	else
+		render_markdown <<<"$1"
+	fi
+}
+
+add_pending_context() {
+	printf '%s\n\n' "$1" >>"$PENDING_CONTEXT_FILE"
+}
+
+add_pending_exchange() {
+	add_pending_context $'Earlier I asked:\n\n'"$q"$'\n\nYou answered:\n\n'"$1"
+}
+
+first_shell_block() {
+	awk '
+		/^[[:space:]]*```/ {
+			if (in_block && is_shell) exit
+			in_block = !in_block
+			is_shell = in_block && /```(bash|sh|shell)[[:space:]]*$/
+			next
+		}
+		is_shell { sub(/^[[:space:]]*\$ /, ""); print }
+	' <<<"$1"
+}
+
+run_command() {
+	local command="$1" log status=0 output
+	log="$(mktemp)"
+	SHELL="$BASH" script -qefc "$command" "$log" || status=$?
+	output="$(sed -e '1d' -e '/^Script done on /d' -e 's/\x1b\[[0-9;?]*[ -\/]*[@-~]//g' -e 's/\x1b\][^\x07\x1b]*\(\x07\|\x1b\\\)//g' -e 's/\r//g' "$log" | tail -n 200 | tail -c 8000)"
+	rm -f "$log"
+	add_pending_context $'I ran:\n\n'"$command"$'\n\nIt exited with status '"$status"$' and printed:\n\n'"$output"
+	[[ $status -eq 0 ]] || printf '✗ exit %s\n' "$status"
+	return "$status"
+}
+
+offer_to_run() {
+	local command key script_file
+	[[ -t 0 && -t 1 && -z "$pager" ]] || return 0
+	command="$(first_shell_block "$1")"
+	[[ -n "${command//[[:space:]]/}" ]] || return 0
+	[[ "${command//[$'\n\t']/}" != *[[:cntrl:]]* ]] || return 0
+
+	while read -rsn1 -t 0.01; do :; done
+	printf '\n%s\nrun it? [y/N/e] ' "$command"
+	read -rsn1 key || key=""
+	case "$key" in
+	y | Y)
+		printf 'y\n'
+		;;
+	e | E)
+		printf 'e\n'
+		if [[ "$command" == *$'\n'* ]]; then
+			script_file="$(mktemp --suffix .sh)"
+			printf '%s\n' "$command" >"$script_file"
+			${EDITOR:-vi} "$script_file"
+			command="$(<"$script_file")"
+			rm -f "$script_file"
+		else
+			read -rei "$command" -p '$ ' command
+		fi
+		[[ -n "${command//[[:space:]]/}" ]] || return 0
+		;;
+	*)
+		printf 'n\n'
+		return 0
+		;;
+	esac
+	run_command "$command"
+}
+
+if $show_last; then
+	for running_file in "$CONVERSATION_DIR"/running-*; do
+		if [[ -f "$running_file" ]] && kill -0 "${running_file##*-}" 2>/dev/null; then
+			printf 'still working on: %s\n' "$(<"$running_file")" >&2
+		fi
+	done
+	if [[ ! -f "$LAST_ANSWER_FILE" ]]; then
+		echo "No answer yet in this terminal" >&2
+		exit 1
+	fi
+	last_answer="$(<"$LAST_ANSWER_FILE")"
+	show_answer "> $(<"$LAST_QUESTION_FILE")"$'\n\n'"$last_answer"
+	offer_to_run "$last_answer"
+	exit
+fi
+
 if $new_conversation; then
-	rm -f "$CONVERSATION_DIR"/*.jsonl "$CACHED_EXCHANGE_FILE"
+	rm -f "$CONVERSATION_DIR"/*.jsonl "$CONVERSATION_DIR"/running-* "$CURRENT_SESSION_FILE" "$PENDING_CONTEXT_FILE"
 	[[ ${#query_parts[@]} -eq 0 && -t 0 ]] && exit 0
 fi
 
@@ -69,13 +188,38 @@ if [[ -z "$q" ]]; then
 	fi
 fi
 
-shopt -s nullglob
-pi_sessions=("$CONVERSATION_DIR"/*.jsonl)
-shopt -u nullglob
+if $background; then
+	load_rbw_secret SYNTHETIC_API_KEY 'synthetic.new api-key'
+	background_args=()
+	! $no_cache || background_args+=(--no-cache)
+	HOW_BACKGROUND_CONVERSATION="$CONVERSATION_DIR" setsid "$0" "${background_args[@]}" <<<"$q" >/dev/null 2>&1 &
+	printf '%s\n' "$q" >"$CONVERSATION_DIR/running-$!"
+	echo "asking in the background, read the answer with: how --last"
+	exit 0
+fi
+
+notify() {
+	local body="${2:0:300}"
+	body="${body//&/&amp;}"
+	body="${body//</&lt;}"
+	notify-send --app-name how -- "$1" "$body" 2>/dev/null || true
+}
+
+fail() {
+	printf '%s\n' "$1" >&2
+	! $in_background || notify "how failed: ${q:0:80}" "$1"
+	exit 1
+}
+
+finish() {
+	printf '%s\n' "$q" >"$LAST_QUESTION_FILE"
+	printf '%s\n' "$1" >"$LAST_ANSWER_FILE"
+	! $in_background || notify "how: ${q:0:80}" "$1"
+}
 
 is_follow_up=false
 cache_key="$q"
-if [[ ${#pi_sessions[@]} -gt 0 || -f "$CACHED_EXCHANGE_FILE" ]]; then
+if [[ -f "$CURRENT_SESSION_FILE" || -f "$PENDING_CONTEXT_FILE" ]]; then
 	is_follow_up=true
 	cache_key="$CONVERSATION_DIR"$'\n'"$q"
 fi
@@ -84,92 +228,218 @@ query_hash="$(printf '%s' "$cache_key" | sha256sum | cut -d' ' -f1)"
 cache_file="$CACHE_DIR/$query_hash"
 
 if [[ -f "$cache_file" ]] && ! $is_follow_up && ! $no_cache; then
-	printf 'Earlier I asked:\n\n%s\n\nYou answered:\n\n%s\n\n' "$q" "$(<"$cache_file")" >"$CACHED_EXCHANGE_FILE"
-	if [[ -n "$pager" ]]; then
-		$pager <"$cache_file"
-	elif command -v bat >/dev/null && [[ -t 1 ]]; then
-		bat --language markdown --paging never --style plain <"$cache_file"
-	else
-		cat "$cache_file"
-	fi
-	exit 0
+	result="$(<"$cache_file")"
+	add_pending_exchange "$result"
+	finish "$result"
+	show_answer "$result"
+	offer_to_run "$result"
+	exit
 fi
 
-out="$(mktemp)"
-err="$(mktemp)"
+show_status=false
+stream_answer=false
+if [[ -t 1 ]]; then
+	show_status=true
+	[[ -n "$pager" ]] || stream_answer=true
+fi
+
+work_dir="$(mktemp -d)"
+pi_pid=""
+answered=false
+
+cleanup() {
+	trap '' INT TERM HUP
+	[[ -z "$pi_pid" ]] || kill "$pi_pid" 2>/dev/null || true
+	if ! $answered && [[ -f "$work_dir/context" ]]; then
+		cat "$PENDING_CONTEXT_FILE" >>"$work_dir/context" 2>/dev/null || true
+		mv "$work_dir/context" "$PENDING_CONTEXT_FILE"
+	fi
+	rm -rf "$work_dir"
+	rm -f "$RUNNING_FILE"
+	if $show_status; then
+		printf '\r\033[K'
+		tput cnorm
+	fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
 
 # Use Synthetic's fast small text model
 # For quick how queries, speed matters more than max capability
 model="syn:small:text"
 load_rbw_secret SYNTHETIC_API_KEY 'synthetic.new api-key'
 
-cmd=(pi -ne --provider synthetic --model "$model" --session-dir "$CONVERSATION_DIR" -p)
-prompt=$'Answer concisely in Markdown.\n\n'"$q"
-
-if [[ ${#pi_sessions[@]} -gt 0 ]]; then
-	cmd+=(--fork "${pi_sessions[-1]}")
-elif $is_follow_up; then
-	prompt="$(<"$CACHED_EXCHANGE_FILE")"$'\n\n'"$prompt"
+cmd=(pi -ne --provider synthetic --model "$model" --exclude-tools "edit,write" --session-dir "$CONVERSATION_DIR" --mode json -p)
+parent_session=""
+if [[ -f "$CURRENT_SESSION_FILE" ]]; then
+	parent_session="$(<"$CURRENT_SESSION_FILE")"
+	cmd+=(--fork "$parent_session")
 fi
 
-printf '%s' "$prompt" | "${cmd[@]}" >"$out" 2>"$err" &
-pid=$!
+prompt='Answer concisely in Markdown, without wrapping the whole answer in a code block.
+You can run shell commands with the bash tool. Run read-only ones to check the facts, and any command I explicitly ask you to run. Never change anything I did not ask you to.
+When I ask how to do something, put the one command you recommend in a ```bash block instead of running it.'
+if [[ -f "$PENDING_CONTEXT_FILE" ]]; then
+	mv "$PENDING_CONTEXT_FILE" "$work_dir/context"
+	prompt+=$'\n\n'"$(<"$work_dir/context")"
+fi
+prompt+=$'\n\n'"$q"
 
-if [[ -t 1 ]]; then
-	tput civis
-	trap 'tput cnorm; kill "$pid" 2>/dev/null || true; printf "\n"; exit' INT TERM EXIT
+printf '%s\n' "$q" >"$RUNNING_FILE"
+printf '%s' "$prompt" >"$work_dir/prompt"
+mkfifo "$work_dir/events"
+setsid "${cmd[@]}" <"$work_dir/prompt" >"$work_dir/events" 2>"$work_dir/err" &
+pi_pid=$!
 
-	frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
-	i=0
-	while kill -0 "$pid" 2>/dev/null; do
-		printf "\r%s thinking…" "${frames[i]}"
-		i=$(((i + 1) % ${#frames[@]}))
-		sleep 0.08
+exec {events}< <(exec jq --unbuffered -Rr '
+	def one_line: gsub("[[:cntrl:]]+"; " ");
+	fromjson?
+	| if .type == "session" then ["session", .id]
+	elif .type == "message_update" and .assistantMessageEvent.type == "text_delta" then
+		["text", .assistantMessageEvent.delta]
+	elif .type == "message_end" and .message.role == "assistant" then
+		if .message.errorMessage then ["error", .message.errorMessage]
+		else ["answer", ([.message.content[] | select(.type == "text").text] | join(""))] end
+	elif .type == "tool_execution_start" then
+		["tool_start", .toolCallId,
+			(if .toolName == "bash" then .args.command
+			else .toolName + " " + ([.args | .. | strings] | first // "") end | one_line)]
+	elif .type == "tool_execution_end" then
+		[(if .isError then "tool_failed" else "tool_done" end), .toolCallId]
+	else empty end
+	| @tsv
+' <"$work_dir/events")
+
+frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
+columns="$(tput cols 2>/dev/null || echo 80)"
+status_text="thinking…"
+declare -A tool_labels=()
+session_id=""
+result=""
+error=""
+unfinished_line=""
+block=""
+in_fence=false
+trace_shown=false
+
+print_block() {
+	if $stream_answer && [[ -n "${block//[[:space:]]/}" ]]; then
+		printf '\r\033[K'
+		! $trace_shown || printf '\n'
+		trace_shown=false
+		printf '%s' "$block" | render_markdown
+	fi
+	block=""
+}
+
+add_text() {
+	local line
+	unfinished_line+="$1"
+	while [[ "$unfinished_line" == *$'\n'* ]]; do
+		line="${unfinished_line%%$'\n'*}"
+		unfinished_line="${unfinished_line#*$'\n'}"
+		block+="$line"$'\n'
+		if [[ "$line" =~ ^[[:space:]]*(\`\`\`|~~~) ]]; then
+			if $in_fence; then in_fence=false; else in_fence=true; fi
+		elif ! $in_fence && [[ -z "${line//[[:space:]]/}" ]]; then
+			print_block
+		fi
 	done
+}
 
-	set +e
-	wait "$pid"
-	status=$?
-	set -e
+end_text() {
+	[[ -z "$unfinished_line" ]] || block+="$unfinished_line"$'\n'
+	unfinished_line=""
+	in_fence=false
+	print_block
+}
 
-	printf "\r\033[K"
+show_tool_result() {
+	if $show_status; then
+		printf '\r\033[K%s %s\n' "$1" "${tool_labels[$2]:0:columns-3}"
+		trace_shown=true
+	fi
+	unset 'tool_labels[$2]'
+	status_text="thinking…"
+	local label
+	for label in "${tool_labels[@]}"; do status_text="$label"; done
+}
+
+handle_event() {
+	local kind value label
+	IFS=$'\t' read -r kind value label <<<"$1"
+	printf -v value '%b' "$value"
+	printf -v label '%b' "$label"
+	case "$kind" in
+	session) session_id="$value" ;;
+	text) add_text "$value" ;;
+	answer)
+		end_text
+		result="$value"
+		error=""
+		;;
+	error)
+		end_text
+		error="$value"
+		;;
+	tool_start)
+		tool_labels[$value]="$label"
+		status_text="$label"
+		;;
+	tool_done) show_tool_result ✓ "$value" ;;
+	tool_failed) show_tool_result ✗ "$value" ;;
+	esac
+}
+
+! $show_status || tput civis
+partial_event=""
+while true; do
+	if IFS= read -r -t 0.08 -u "$events" chunk; then
+		handle_event "$partial_event$chunk"
+		partial_event=""
+	elif [[ $? -gt 128 ]]; then
+		partial_event+="$chunk"
+	else
+		break
+	fi
+	if $show_status; then
+		printf '\r\033[K%s %s' "${frames[${EPOCHREALTIME//[.,]/} / 80000 % ${#frames[@]}]}" "${status_text:0:columns-3}"
+	fi
+done
+exec {events}<&-
+
+status=0
+wait "$pi_pid" || status=$?
+pi_pid=""
+
+if $show_status; then
+	printf '\r\033[K'
 	tput cnorm
-	trap - INT TERM EXIT
-else
-	set +e
-	wait "$pid"
-	status=$?
-	set -e
+	show_status=false
 fi
 
-if [[ -s "$err" ]]; then
-	cat "$err" >&2
+if [[ -s "$work_dir/err" ]]; then
+	cat "$work_dir/err" >&2
 fi
 
-# pi print mode outputs plain text directly, no JSON parsing needed
-result="$(cat "$out")"
-error="$(grep -i 'error:' "$err" | head -n1 || true)"
+[[ -z "$error" ]] || fail "$error"
+[[ -n "$result" ]] || fail "No answer from pi (exit status $status)"
+answered=true
 
-if [[ -n "$error" ]]; then
-	printf '%s\n' "$error" >&2
-	rm -f "$out" "$err"
-	exit 1
-fi
-
-if [[ -z "$result" ]]; then
-	cat "$out"
-	rm -f "$out" "$err"
-	exit "${status:-1}"
+if [[ -f "$RUNNING_FILE" ]]; then
+	if [[ "$(cat "$CURRENT_SESSION_FILE" 2>/dev/null || true)" == "$parent_session" ]]; then
+		printf '%s\n' "$session_id" >"$CURRENT_SESSION_FILE"
+	else
+		add_pending_exchange "$result"
+	fi
 fi
 
 printf '%s\n' "$result" >"$cache_file"
+finish "$result"
 
-if [[ -n "$pager" ]]; then
-	$pager <<<"$result"
-elif command -v bat >/dev/null && [[ -t 1 ]]; then
-	bat --language markdown --paging never --style plain <<<"$result"
-else
-	printf '%s\n' "$result"
+if ! $stream_answer; then
+	show_answer "$result"
 fi
-
-rm -f "$out" "$err"
+rm -f "$RUNNING_FILE"
+offer_to_run "$result"
