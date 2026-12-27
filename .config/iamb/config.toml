@@ -7,7 +7,7 @@ password_file = "/run/secrets/matrix_admin_password"
 
 [settings]
 username_display = "displayname"
-# user_gutter_width = 18
+user_gutter_width = 18
 reply_on_insert = true
 ignorecase = true
 time_format = "  [%H:%M]"
