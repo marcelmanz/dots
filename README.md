@@ -300,6 +300,7 @@ Per-host Hyprland config: `.config/hypr/devices/<host>.lua`.
 │   ├── whatsapp-waydroid.sh
 │   ├── will-rain.sh
 │   ├── workspace.sh
+│   ├── yt-download-translated
 │   ├── yt-find-notes
 │   ├── yt-note
 │   ├── yt-rss.sh
